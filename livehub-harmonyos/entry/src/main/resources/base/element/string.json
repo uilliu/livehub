@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LiveHub - Motion Photo Converter" },
+    { "name": "EntryAbility_desc", "value": "LiveHub Entry" },
+    { "name": "EntryAbility_label", "value": "LiveHub" },
+    { "name": "app_name", "value": "LiveHub" },
+    { "name": "permission_read_reason", "value": "Need to read photos for conversion" }
+  ]
+}

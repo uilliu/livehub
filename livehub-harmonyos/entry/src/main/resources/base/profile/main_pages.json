@@ -1,0 +1,8 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/PreviewPage",
+    "pages/ProgressPage",
+    "pages/ResultPage"
+  ]
+}
