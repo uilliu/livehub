@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveHub MVP 原型 - 可交互演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'HarmonyOS Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #f5f5f5;
+            border-radius: 32px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-back {
+            font-size: 16px;
+            color: #4a90e2;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        /* Select Button */
+        .select-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .select-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+        }
+
+        .select-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Selection Info */
+        .selection-info {
+            text-align: center;
+            padding: 12px;
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .selection-count {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .selection-count strong {
+            color: #4a90e2;
+            font-size: 20px;
+        }
+
+        /* Photo Grid */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .photo-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+        }
+
+        .photo-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23fff" x="35" y="35" width="30" height="30" rx="4"/><circle fill="%23fff" cx="50" cy="30" r="8"/></svg>') center/60% no-repeat;
+            opacity: 0.7;
+        }
+
+        .photo-item .photo-num {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Live indicator */
+        .photo-item.live::after {
+            content: 'LIVE';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            background: #ff3b30;
+            color: white;
+            font-size: 8px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* Format Options */
+        .format-options {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .format-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .format-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .format-option:hover {
+            background: #e8e8e8;
+        }
+
+        .format-option.selected {
+            background: #e3f2fd;
+            border: 2px solid #4a90e2;
+        }
+
+        .format-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .format-option.selected .format-radio {
+            border-color: #4a90e2;
+            background: #4a90e2;
+        }
+
+        .format-option.selected .format-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .format-label {
+            font-size: 14px;
+        }
+
+        .format-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        /* Convert Button */
+        .convert-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #34c759 0%, #28a745 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .convert-btn.disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Preview Screen */
+        .preview-container {
+            flex: 1;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .preview-image {
+            width: 90%;
+            height: 60%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .preview-image::before {
+            content: '长按播放动态效果';
+            color: white;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .preview-info {
+            background: #fff;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .preview-format {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .preview-size {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .preview-actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px;
+            background: #fff;
+        }
+
+        .preview-action {
+            padding: 12px 32px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .preview-action:hover {
+            background: #e8e8e8;
+        }
+
+        /* Progress Screen */
+        .progress-header {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .progress-count {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress-bar-container {
+            padding: 20px 16px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2 0%, #34c759 100%);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-percent {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress-detail {
+            padding: 16px;
+            text-align: center;
+        }
+
+        .progress-current {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .progress-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .progress-list {
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .progress-list-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #fff;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .progress-item.done .progress-status {
+            color: #34c759;
+        }
+
+        .progress-item.pending .progress-status {
+            color: #999;
+        }
+
+        .progress-item.processing .progress-status {
+            color: #4a90e2;
+        }
+
+        .progress-status {
+            font-size: 16px;
+            margin-right: 12px;
+        }
+
+        .progress-filename {
+            font-size: 13px;
+            color: #333;
+        }
+
+        .cancel-btn {
+            width: calc(100% - 32px);
+            margin: 16px;
+            padding: 14px;
+            background: #fff;
+            border: 2px solid #ff3b30;
+            color: #ff3b30;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Result Screen */
+        .result-header {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #34c759;
+            margin-bottom: 8px;
+        }
+
+        .result-stats {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 16px;
+        }
+
+        .result-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .result-item.success::after {
+            content: '✓';
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #34c759;
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-btn {
+            width: calc(100% - 32px);
+            margin: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .done-btn {
+            width: calc(100% - 32px);
+            margin: 0 16px 16px;
+            padding: 14px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Share Modal */
+        .share-modal {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .share-modal.active {
+            transform: translateY(0);
+        }
+
+        .share-modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .share-apps {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .share-app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .share-app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-bottom: 8px;
+        }
+
+        .share-app-name {
+            font-size: 12px;
+            color: #333;
+        }
+
+        .share-cancel {
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .processing .progress-status {
+            animation: pulse 1s infinite;
+        }
+
+        /* Flow indicator */
+        .flow-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+
+        .flow-step {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #333;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+
+        .flow-step.active {
+            background: #4a90e2;
+        }
+
+        /* Instructions */
+        .instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.95);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #333;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .instructions-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .instructions ul {
+            margin-left: 16px;
+        }
+
+        .instructions li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="flow-indicator">
+        <span class="flow-step active" data-step="1">1.选择</span>
+        <span class="flow-step" data-step="2">2.预览</span>
+        <span class="flow-step" data-step="3">3.转换</span>
+        <span class="flow-step" data-step="4">4.分享</span>
+    </div>
+
+    <div class="instructions">
+        <div class="instructions-title">交互说明</div>
+        <ul>
+            <li>点击「选择动态照片」进入选择流程</li>
+            <li>点击照片缩略图进入预览页面</li>
+            <li>点击「开始转换」查看进度动画</li>
+            <li>点击「分享到...」打开分享面板</li>
+        </ul>
+    </div>
+
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- Screen 1: Main - Select -->
+            <div class="screen active" id="screen-main">
+                <div class="header">
+                    <div class="header-title">LiveHub</div>
+                </div>
+                <div class="content">
+                    <button class="select-btn" onclick="selectPhotos()">选择动态照片</button>
+
+                    <div class="selection-info" id="selection-info">
+                        <div class="selection-count">已选择：<strong id="count">0</strong> 张</div>
+                    </div>
+
+                    <div class="photo-grid" id="photo-grid" style="display: none;">
+                        <!-- Photos will be added dynamically -->
+                    </div>
+
+                    <div class="format-options" id="format-options" style="display: none;">
+                        <div class="format-title">输出格式</div>
+                        <div class="format-option selected" onclick="selectFormat(this)">
+                            <div class="format-radio"></div>
+                            <div>
+                                <div class="format-label">Google 动态照片</div>
+                                <div class="format-desc">兼容 Android 设备，单一文件</div>
+                            </div>
+                        </div>
+                        <div class="format-option" onclick="selectFormat(this)" id="apple-option" style="opacity: 0.5; cursor: not-allowed;">
+                            <div class="format-radio"></div>
+                            <div>
+                                <div class="format-label">Apple 实况照片</div>
+                                <div class="format-desc">Phase 2 支持 - iPhone 设备</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="convert-btn disabled" id="convert-btn" onclick="startConvert()">开始转换</button>
+                </div>
+            </div>
+
+            <!-- Screen 2: Preview -->
+            <div class="screen" id="screen-preview">
+                <div class="header">
+                    <div class="header-back" onclick="goBack('main')">← 返回</div>
+                    <div class="header-title">预览</div>
+                    <div></div>
+                </div>
+                <div class="preview-container">
+                    <div class="preview-image" id="preview-image"></div>
+                </div>
+                <div class="preview-info">
+                    <div class="preview-format" id="preview-format">格式：华为动态照片（双框架）</div>
+                    <div class="preview-size" id="preview-size">大小：15.2 MB</div>
+                </div>
+                <div class="preview-actions">
+                    <div class="preview-action" onclick="goBack('main')">返回</div>
+                    <div class="preview-action" onclick="removePhoto()">移除</div>
+                </div>
+            </div>
+
+            <!-- Screen 3: Progress -->
+            <div class="screen" id="screen-progress">
+                <div class="header">
+                    <div class="header-title">转换中</div>
+                </div>
+                <div class="content">
+                    <div class="progress-header">
+                        <div class="progress-title">正在转换</div>
+                        <div class="progress-count" id="progress-count">0 / 10 张</div>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-percent" id="progress-percent">0%</div>
+                    </div>
+
+                    <div class="progress-detail">
+                        <div class="progress-current" id="progress-current">当前处理：IMG_001.jpg</div>
+                        <div class="progress-time" id="progress-time">预估剩余：45 秒</div>
+                    </div>
+
+                    <div class="progress-list">
+                        <div class="progress-list-title">已完成：</div>
+                        <div id="progress-items">
+                            <!-- Progress items will be added dynamically -->
+                        </div>
+                    </div>
+                </div>
+                <button class="cancel-btn" onclick="cancelConvert()">取消</button>
+            </div>
+
+            <!-- Screen 4: Result -->
+            <div class="screen" id="screen-result">
+                <div class="header">
+                    <div class="header-title">转换完成</div>
+                </div>
+                <div class="content">
+                    <div class="result-header">
+                        <div class="result-title">转换完成</div>
+                        <div class="result-stats" id="result-stats">成功：10 张 | 失败：0 张</div>
+                    </div>
+
+                    <div class="result-grid" id="result-grid">
+                        <!-- Result items will be added dynamically -->
+                    </div>
+                </div>
+                <button class="share-btn" onclick="openShare()">分享到...</button>
+                <button class="done-btn" onclick="goHome()">完成</button>
+
+                <!-- Share Modal -->
+                <div class="share-modal" id="share-modal">
+                    <div class="share-modal-title">分享到</div>
+                    <div class="share-apps">
+                        <div class="share-app" onclick="shareTo('wechat')">
+                            <div class="share-app-icon" style="background: #07c160;"></div>
+                            <div class="share-app-name">微信</div>
+                        </div>
+                        <div class="share-app" onclick="shareTo('douyin')">
+                            <div class="share-app-icon" style="background: #000;"></div>
+                            <div class="share-app-name">抖音</div>
+                        </div>
+                        <div class="share-app" onclick="shareTo('file')">
+                            <div class="share-app-icon" style="background: #4a90e2;"></div>
+                            <div class="share-app-name">文件管理</div>
+                        </div>
+                        <div class="share-app" onclick="shareTo('huawei')">
+                            <div class="share-app-icon" style="background: #c7000b;"></div>
+                            <div class="share-app-name">华为分享</div>
+                        </div>
+                    </div>
+                    <button class="share-cancel" onclick="closeShare()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            selectedPhotos: [],
+            currentScreen: 'main',
+            format: 'google',
+            totalPhotos: 0,
+            convertedCount: 0
+        };
+
+        // Sample photo data
+        const samplePhotos = [
+            { id: 1, name: 'IMG_001.jpg', format: '华为动态照片（双框架）', size: '15.2 MB', live: true },
+            { id: 2, name: 'IMG_002.jpg', format: '华为动态照片（双框架）', size: '12.8 MB', live: true },
+            { id: 3, name: 'IMG_003.jpg', format: '华为动态照片（单框架）', size: '8.5 MB', live: true },
+            { id: 4, name: 'IMG_004.jpg', format: '华为动态照片（双框架）', size: '18.3 MB', live: true },
+            { id: 5, name: 'IMG_005.jpg', format: '华为动态照片（单框架）', size: '9.2 MB', live: true },
+            { id: 6, name: 'IMG_006.jpg', format: '华为动态照片（双框架）', size: '14.1 MB', live: true },
+            { id: 7, name: 'IMG_007.jpg', format: '华为动态照片（双框架）', size: '11.5 MB', live: true },
+            { id: 8, name: 'IMG_008.jpg', format: '华为动态照片（单框架）', size: '7.8 MB', live: true },
+            { id: 9, name: 'IMG_009.jpg', format: '华为动态照片（双框架）', size: '16.4 MB', live: true },
+            { id: 10, name: 'IMG_010.jpg', format: '华为动态照片（单框架）', size: '10.2 MB', live: true },
+        ];
+
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+            state.currentScreen = screenId;
+
+            // Update flow indicator
+            document.querySelectorAll('.flow-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            const steps = { 'main': 1, 'preview': 2, 'progress': 3, 'result': 4 };
+            document.querySelector('.flow-step[data-step="' + steps[screenId] + '"]').classList.add('active');
+        }
+
+        function goBack(screenId) {
+            showScreen(screenId);
+        }
+
+        function goHome() {
+            state.selectedPhotos = [];
+            updateUI();
+            showScreen('main');
+        }
+
+        // Select photos
+        function selectPhotos() {
+            // Simulate photo selection - select all 10 photos
+            state.selectedPhotos = samplePhotos;
+            state.totalPhotos = samplePhotos.length;
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update count
+            document.getElementById('count').textContent = state.selectedPhotos.length;
+
+            // Show/hide grid and options
+            const grid = document.getElementById('photo-grid');
+            const options = document.getElementById('format-options');
+            const convertBtn = document.getElementById('convert-btn');
+
+            if (state.selectedPhotos.length > 0) {
+                grid.style.display = 'grid';
+                options.style.display = 'block';
+                convertBtn.classList.remove('disabled');
+
+                // Populate grid
+                grid.innerHTML = '';
+                state.selectedPhotos.forEach((photo, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'photo-item live';
+                    item.innerHTML = `<span class="photo-num">${index + 1}</span>`;
+                    item.onclick = () => previewPhoto(photo);
+                    grid.appendChild(item);
+                });
+            } else {
+                grid.style.display = 'none';
+                options.style.display = 'none';
+                convertBtn.classList.add('disabled');
+            }
+        }
+
+        // Preview
+        function previewPhoto(photo) {
+            document.getElementById('preview-format').textContent = '格式：' + photo.format;
+            document.getElementById('preview-size').textContent = '大小：' + photo.size;
+            showScreen('preview');
+        }
+
+        function removePhoto() {
+            // For demo, just go back
+            goBack('main');
+        }
+
+        // Format selection
+        function selectFormat(element) {
+            if (element.id === 'apple-option') return; // Phase 2 not available
+
+            document.querySelectorAll('.format-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            state.format = element.querySelector('.format-label').textContent.includes('Google') ? 'google' : 'apple';
+        }
+
+        // Convert
+        function startConvert() {
+            if (state.selectedPhotos.length === 0) return;
+
+            showScreen('progress');
+            state.convertedCount = 0;
+
+            // Reset progress items
+            document.getElementById('progress-items').innerHTML = '';
+
+            // Animate progress
+            animateProgress();
+        }
+
+        function animateProgress() {
+            const total = state.totalPhotos;
+            const fill = document.getElementById('progress-fill');
+            const percent = document.getElementById('progress-percent');
+            const count = document.getElementById('progress-count');
+            const current = document.getElementById('progress-current');
+            const time = document.getElementById('progress-time');
+            const items = document.getElementById('progress-items');
+
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index >= total) {
+                    clearInterval(interval);
+                    setTimeout(() => showScreen('result'), 500);
+                    return;
+                }
+
+                index++;
+                state.convertedCount = index;
+
+                // Update progress bar
+                const pct = Math.round((index / total) * 100);
+                fill.style.width = pct + '%';
+                percent.textContent = pct + '%';
+                count.textContent = index + ' / ' + total + ' 张';
+
+                // Update current file
+                current.textContent = '当前处理：' + samplePhotos[index - 1].name;
+                time.textContent = '预估剩余：' + Math.round((total - index) * 4) + ' 秒';
+
+                // Add completed item
+                const item = document.createElement('div');
+                item.className = 'progress-item done';
+                item.innerHTML = `<span class="progress-status">✓</span><span class="progress-filename">${samplePhotos[index - 1].name} → Google 动态照片</span>`;
+                items.insertBefore(item, items.firstChild);
+
+                // Add processing item (next one)
+                if (index < total) {
+                    const processingItem = document.createElement('div');
+                    processingItem.className = 'progress-item processing';
+                    processingItem.innerHTML = `<span class="progress-status">○</span><span class="progress-filename">${samplePhotos[index].name} ...</span>`;
+                    items.insertBefore(processingItem, items.firstChild);
+                }
+
+            }, 800); // 800ms per photo for demo
+        }
+
+        function cancelConvert() {
+            // For demo, just go home
+            goHome();
+        }
+
+        // Result
+        function populateResults() {
+            const grid = document.getElementById('result-grid');
+            grid.innerHTML = '';
+            samplePhotos.forEach(photo => {
+                const item = document.createElement('div');
+                item.className = 'result-item success';
+                grid.appendChild(item);
+            });
+        }
+
+        // Share
+        function openShare() {
+            document.getElementById('share-modal').classList.add('active');
+        }
+
+        function closeShare() {
+            document.getElementById('share-modal').classList.remove('active');
+        }
+
+        function shareTo(app) {
+            alert('分享到 ' + app + '（模拟）');
+            closeShare();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            populateResults();
+        });
+    </script>
+</body>
+</html>
