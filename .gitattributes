@@ -1,0 +1,15 @@
+# 统一换行，避免三处共享副本（AGENTS.md / CONTRIBUTING.md）因 CRLF/LF 漂移。
+# check-doc-sync 会规范化换行后比对，此处从源头减少无谓 diff。
+* text=auto
+*.md   text eol=lf
+*.sh   text eol=lf
+*.ps1  text eol=crlf
+*.json text eol=lf
+*.json5 text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.ets  text eol=lf
+*.ts   text eol=lf
+*.cpp  text eol=lf
+*.h    text eol=lf
+*.txt  text eol=lf
