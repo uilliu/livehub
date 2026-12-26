@@ -13,7 +13,11 @@
 
 ### Added
 
-- （待补充）
+- 贡献者治理：统一 `AGENTS.md` / `CONTRIBUTING.md` 三处逐字副本与渐进式披露路由。
+- 工程规范 SSOT：版本与发布、分支与 worktree、提交与 PR 规范、日志、异常处理、依赖治理、第三方许可证、脚本契约。
+- 配套脚本：`env-check` / `install-deps` / `preflight` / `build-core` / `deps-audit` / `check-doc-sync` / `check-commits` / `gate`（`.sh` + `.ps1`）与 CI 门禁。
+- 工程文档重构为 Diátaxis（tutorials / how-to / reference / explanation），清理阶段性计划文档。
+- 安全策略与贡献者行为准则（`SECURITY.md` / `CODE_OF_CONDUCT.md`）。
 
 ### Changed
 
