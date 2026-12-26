@@ -80,3 +80,6 @@ livehub-core/third_party/**/build/
 
 # Git worktrees
 .worktrees/
+
+# WorkBuddy local project metadata
+.workbuddy/
