@@ -17,6 +17,9 @@ temp/
 .env.local
 .env.*.local
 
+# Local IDE / tool configuration (includes node_modules)
+.deveco/
+
 # Dependency caches and common build output
 node_modules/
 .pnpm-store/
@@ -56,3 +59,24 @@ src-tauri/gen/
 .trae/
 .codex/
 opencode.json
+
+# HarmonyOS build products and dependencies
+livehub-harmonyos/entry/.preview/
+livehub-harmonyos/entry/build/
+livehub-harmonyos/**/build/
+livehub-harmonyos/oh_modules/
+livehub-harmonyos/.hvigor/
+livehub-harmonyos/.clangd/
+*.hap
+*.hsp
+*.har
+
+# Native core build products
+livehub-core/build/
+livehub-core/libs/**/*.so
+livehub-core/libs/**/*.a
+livehub-core/libs/**/*.dylib
+livehub-core/third_party/**/build/
+
+# Git worktrees
+.worktrees/
