@@ -44,11 +44,15 @@ if ($LASTEXITCODE -ne 0) { Fail-Step "build" }
 Write-Host "-- running ctest --"
 Push-Location -LiteralPath $buildDir
 try {
-    & ctest --output-on-failure -C Debug
+    $ctestOut = & ctest --output-on-failure -C Debug 2>&1
     $testCode = $LASTEXITCODE
 } finally {
     Pop-Location
 }
+$ctestOut | ForEach-Object { Write-Host $_ }
 if ($testCode -ne 0) { Fail-Step "ctest" }
+if (($ctestOut -join "`n") -match 'Total Tests:\s*0') {
+    Fail-Step "ctest (0 tests discovered; check -C Debug / gtest_discover_tests)"
+}
 
 Write-Host "[ OK ] livehub-core built and tested."

@@ -32,6 +32,15 @@ cmake -S livehub-core -B "$BUILD_DIR" \
 cmake --build "$BUILD_DIR" --parallel || fail_step "build"
 
 echo "-- running ctest --"
-( cd "$BUILD_DIR" && ctest --output-on-failure ) || fail_step "ctest"
+ctest_out="$(cd "$BUILD_DIR" && ctest -C Debug --output-on-failure 2>&1)" || {
+  printf '%s\n' "$ctest_out"
+  fail_step "ctest"
+}
+printf '%s\n' "$ctest_out"
+# Multi-config generators (e.g. Visual Studio) need -C Debug; without it ctest
+# reports "Total Tests: 0" and exits 0, which would be a false-green gate.
+if printf '%s\n' "$ctest_out" | grep -q 'Total Tests: 0'; then
+  fail_step "ctest (0 tests discovered; check -C Debug / gtest_discover_tests)"
+fi
 
 printf '[ OK ] livehub-core built and tested.\n'
