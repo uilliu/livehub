@@ -83,3 +83,4 @@ livehub-core/third_party/**/build/
 
 # WorkBuddy local project metadata
 .workbuddy/
+.codegraph/
